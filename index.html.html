@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Happy 18th, Artix 🎉</title>
+  <style>
+    :root{
+      --bg:#0b0d10;--card:#0f1316;--accent:#00ffd5;--muted:#88939b;--pop:#ff4d6d;
+      --glass: rgba(255,255,255,0.03);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    html,body{height:100%;margin:0;background:radial-gradient(1200px 600px at 10% 10%, rgba(0,255,213,0.04), transparent), linear-gradient(180deg,#050607 0%, #0b0d10 100%);color:#e6eef3}
+    .wrap{min-height:100%;display:flex;align-items:center;justify-content:center;padding:40px}
+
+    .card{width:900px;max-width:96%;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border-radius:18px;padding:28px;box-shadow:0 15px 40px rgba(2,6,10,0.7);position:relative;overflow:hidden;border:1px solid rgba(255,255,255,0.03)}
+
+    header{display:flex;gap:18px;align-items:center}
+    .avatar{width:96px;height:96px;border-radius:12px;background:linear-gradient(135deg,var(--accent),#7a5bff);display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:800;color:#061018}
+    h1{margin:0;font-size:28px;letter-spacing:0.4px}
+    .sub{color:var(--muted);margin-top:6px;font-size:14px}
+
+    .grid{display:grid;grid-template-columns:1fr 320px;gap:22px;margin-top:18px}
+
+    /* left feed */
+    .feed{background:linear-gradient(180deg, rgba(255,255,255,0.01), transparent);padding:16px;border-radius:12px;border:1px dashed rgba(255,255,255,0.02);min-height:300px}
+    .meme{background:var(--glass);padding:12px;border-radius:10px;margin-bottom:12px;display:flex;gap:12px;align-items:flex-start}
+    .meme .thumb{width:88px;height:88px;background:#091114;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:40px}
+    .meme .body{flex:1}
+    .meme .body p{margin:0;color:#d9e6ee}
+    .meme .meta{margin-top:8px;color:var(--muted);font-size:12px}
+    .meme.hot{animation:pop 600ms ease}
+
+    @keyframes pop{0%{transform:translateY(8px) scale(.98);opacity:0}100%{transform:none;opacity:1}}
+
+    /* right card */
+    .side{position:relative;padding:16px;border-radius:12px;background:linear-gradient(180deg, rgba(255,255,255,0.012), rgba(255,255,255,0.006));min-height:300px}
+    .big-btn{display:inline-flex;align-items:center;gap:10px;padding:10px 14px;border-radius:12px;background:linear-gradient(90deg,var(--accent),#7a5bff);color:#041018;font-weight:700;border:none;cursor:pointer;box-shadow:0 6px 18px rgba(122,91,255,0.18)}
+
+    .popup{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.96);background:#071014;padding:18px;border-radius:12px;border:1px solid rgba(255,255,255,0.04);box-shadow:0 12px 40px rgba(2,6,10,0.6);display:none;z-index:40}
+    .popup.show{display:block;animation:pop 250ms cubic-bezier(.2,.9,.3,1)}
+
+    .balloon{position:absolute;right:-60px;top:-40px;width:140px;height:140px;border-radius:50%;background:linear-gradient(135deg,#ff6b8a,#ffd15c);filter:blur(18px);opacity:.12;transform:rotate(20deg)}
+    .stickers{position:absolute;bottom:12px;left:12px;display:flex;gap:8px}
+    .sticker{backdrop-filter:blur(6px);padding:6px;border-radius:8px;border:1px solid rgba(255,255,255,0.03)}
+
+    footer{margin-top:14px;color:var(--muted);font-size:13px}
+
+    /* confetti canvas full-screen */
+    canvas#confetti{position:fixed;left:0;top:0;pointer-events:none;z-index:30}
+
+    /* responsive */
+    @media (max-width:880px){.grid{grid-template-columns:1fr}.side{order:2}.feed{order:1}}
+  </style>
+</head>
+<body>
+  <canvas id="confetti"></canvas>
+  <div class="wrap">
+    <div class="card" id="card">
+      <div class="balloon" aria-hidden></div>
+      <header>
+        <div class="avatar">A</div>
+        <div>
+          <h1>happy 18th, <span id="friendName">Artix</span> 🎉</h1>
+          <div class="sub">A chaotic, meme-ish birthday card — made with love and 0 filters.</div>
+        </div>
+        <div style="margin-left:auto;display:flex;gap:10px;align-items:center">
+          <button class="big-btn" id="boomBtn">POP &nbsp;💥</button>
+        </div>
+      </header>
+
+      <div class="grid">
+        <div class="feed" id="feed">
+          <!-- memes inserted by JS -->
+        </div>
+
+        <aside class="side">
+          <h3 style="margin:0 0 8px 0">Quick chaos</h3>
+          <p style="margin:0 0 12px 0;color:var(--muted)">Click the buttons to trigger goofy popups, confetti and meme chaos. You can later replace images and add an audio file.</p>
+
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="big-btn" id="memeBtn">Summon Meme</button>
+            <button class="big-btn" id="loveBtn" style="background:linear-gradient(90deg,#ff6b8a,#ffd15c)">Open Heart</button>
+            <button class="big-btn" id="easterBtn" style="background:linear-gradient(90deg,#8bff7a,#4dffb3)">Easter Egg</button>
+          </div>
+
+          <div style="margin-top:14px">
+            <h4 style="margin:6px 0 8px 0">Add music later</h4>
+            <p style="margin:0 0 10px 0;color:var(--muted);font-size:13px">There's a play button below that will look for a file named <code>birthday-meme.mp3</code> in the same folder. Add it later if you want audio.</p>
+            <audio id="audio" preload="none">
+              <source src="birthday-meme.mp3" type="audio/mpeg">
+              <!-- Replace with your file later. Autoplay is intentionally off. -->
+            </audio>
+            <div style="display:flex;gap:8px;margin-top:8px">
+              <button class="big-btn" id="playAudio">Play audio</button>
+              <button class="big-btn" id="stopAudio" style="background:linear-gradient(90deg,#ff8b8b,#ff4d6d)">Stop</button>
+            </div>
+          </div>
+
+          <div style="margin-top:14px" class="stickers">
+            <div class="sticker">😎</div>
+            <div class="sticker">🔥</div>
+            <div class="sticker">🍞</div>
+          </div>
+        </aside>
+      </div>
+
+      <footer>Made by your chaotic friend. Tip: press <strong>POP</strong> first and then spam <strong>Summon Meme</strong> for best results.</footer>
+
+      <div class="popup" id="popup">
+        <h3 id="popupTitle">Surprise!</h3>
+        <p id="popupBody">You found the secret popup. You're officially cursed with good vibes.</p>
+        <div style="display:flex;gap:8px;margin-top:12px;justify-content:flex-end">
+          <button class="big-btn" id="closePopup">Close</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    // small config
+    const friend = {name: 'Artix', nickname:'Artix'};
+    document.getElementById('friendName').textContent = friend.name;
+    document.querySelector('.avatar').textContent = friend.name[0] || 'A';
+
+    // feed meme templates
+    const memes = [
+      {title:'When they say "be mature"', text:'Me: *eats three slices of cake and starts a conspiracy theory*', emoji:'🍰'},
+      {title:'Level 18 unlocked', text:'Congrats! Now you can legally do questionable adulting.', emoji:'🔓'},
+      {title:'Pro tip', text:'If someone calls you old, respond with "I'm vintage".', emoji:'🫡'},
+      {title:'Mood', text:'Insert chaotic energy here →', emoji:'✨'},
+      {title:'Inside joke', text:'Remember that time we blamed the dog? Good times.', emoji:'🐶'}
+    ];
+
+    const feed = document.getElementById('feed');
+    function makeMemeCard(m){
+      const el = document.createElement('div'); el.className='meme hot';
+      el.innerHTML = `<div class="thumb">${m.emoji}</div><div class="body"><strong>${m.title}</strong><p>${m.text}</p><div class="meta">posted just now · 18 likes</div></div>`;
+      return el;
+    }
+
+    // initial memes
+    memes.forEach(m=>feed.appendChild(makeMemeCard(m)));
+
+    // popup controls
+    const popup = document.getElementById('popup');
+    document.getElementById('boomBtn').addEventListener('click',()=>{
+      popup.classList.add('show'); startConfetti();
+      document.getElementById('popupTitle').textContent = 'BOOM!';
+      document.getElementById('popupBody').textContent = `Happy 18th, ${friend.name} — may your memes always land.`;
+    });
+    document.getElementById('closePopup').addEventListener('click',()=>{popup.classList.remove('show'); stopConfetti();});
+
+    document.getElementById('memeBtn').addEventListener('click',()=>{
+      const choice = memes[Math.floor(Math.random()*memes.length)];
+      const card = makeMemeCard(choice);
+      feed.prepend(card);
+      card.scrollIntoView({behavior:'smooth',block:'center'});
+      wiggle(card);
+    });
+
+    document.getElementById('loveBtn').addEventListener('click',()=>{
+      document.getElementById('popupTitle').textContent = 'Heart Dump ❤️';
+      document.getElementById('popupBody').textContent = `Artix, you're loved. Here's a small honest spam of compliments:` + '\n\n' + 'Funny. Loud. Surprisingly wholesome. Icon.';
+      popup.classList.add('show'); startConfetti();
+    });
+
+    document.getElementById('easterBtn').addEventListener('click',()=>{
+      document.getElementById('popupTitle').textContent = 'EASTER EGG';
+      document.getElementById('popupBody').textContent = 'You found the secret: free toast for life. (Terms: none)';
+      popup.classList.add('show');
+      // silly visual: flash background
+      const card = document.getElementById('card');
+      card.animate([{filter:'brightness(1.4)'},{filter:'brightness(1)'}],{duration:600,iterations:1});
+    });
+
+    function wiggle(el){
+      el.animate([{transform:'translateX(-4px)'},{transform:'translateX(4px)'},{transform:'translateX(0)'}],{duration:600,iterations:1});
+    }
+
+    // audio controls (file: birthday-meme.mp3 in same folder)
+    const audio = document.getElementById('audio');
+    document.getElementById('playAudio').addEventListener('click',()=>{audio.play().catch(()=>alert('No audio file found. Add birthday-meme.mp3 to the same folder and try again.'))});
+    document.getElementById('stopAudio').addEventListener('click',()=>{audio.pause(); audio.currentTime=0});
+
+    // --- simple confetti implementation ---
+    const confettiCanvas = document.getElementById('confetti');
+    const ctx = confettiCanvas.getContext('2d');
+    let W = confettiCanvas.width = window.innerWidth; let H = confettiCanvas.height = window.innerHeight;
+    window.addEventListener('resize',()=>{W=confettiCanvas.width=window.innerWidth;H=confettiCanvas.height=window.innerHeight});
+
+    let confettiPieces = [];
+    function spawnConfetti(n=60){
+      for(let i=0;i<n;i++){
+        confettiPieces.push({x:Math.random()*W,y:-20,vy:2+Math.random()*6,angle:Math.random()*360,va:(Math.random()-0.5)*0.2,size:6+Math.random()*10,color:`hsl(${Math.floor(Math.random()*360)},90%,60%)`});
+      }
+    }
+    let confettiActive=false, confettiReq;
+    function startConfetti(){ if(confettiActive) return; confettiActive=true; spawnConfetti(80); renderConfetti();}
+    function stopConfetti(){ confettiActive=false; }
+    function renderConfetti(){ ctx.clearRect(0,0,W,H); for(let i=confettiPieces.length-1;i>=0;i--){const p=confettiPieces[i]; p.y += p.vy; p.angle += p.va; ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.angle); ctx.fillStyle = p.color; ctx.fillRect(-p.size/2,-p.size/2,p.size,p.size*0.6); ctx.restore(); if(p.y>H+40) confettiPieces.splice(i,1); }
+      if(confettiActive || confettiPieces.length) confettiReq=requestAnimationFrame(renderConfetti); else cancelAnimationFrame(confettiReq);
+    }
+
+    // small UX: press space to summon a meme
+    window.addEventListener('keydown',(e)=>{ if(e.code==='Space'){ e.preventDefault(); document.getElementById('memeBtn').click(); } });
+
+    // friendly tip: you can replace the memes array with custom entries or load external images by editing the HTML file.
+  </script>
+</body>
+</html>
